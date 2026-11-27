@@ -9,15 +9,59 @@ output:
     font: Segoe UI
     fig_caption: true
 ---
+```{r, echo=FALSE}
+library(ggplot2)
+library(tidyr)
+library(pander)
+```
 
 ## Human Protein Atlas
 
-/```{r}
-controle_cptac <- read.table("data/cancer_cptac.tsv")
-afk_naam <- read.table("data/cancer_rna_tcga_cancers.tsv")
+Uit de Human Protein Atlas zijn 3 bestanden gedownload. Het meest waardevolle bestand bevat onder andere prognose waarden voor de "gunstigheid" van het type kanker. Daarnaast zijn bestanden voor het omzetten van afkortingen naar kankernaam en een controle bestand voor het (optioneel) controleren van de consistentie m.b.v. eiwitabundantie waarden.
 
-main_df <- read.table("cancer_prognostic_data.tsv")
+```{r}
+controle_cptac <- read.table("data/cancer_cptac.tsv", sep="\t", header = 1)
+afk_naam <- read.table("data/cancer_rna_tcga_cancers.tsv", sep="\t", header = 1)
+
+main_df <- read.table("data/cancer_prognostic_data.tsv", sep="\t", header = 1)
+
+#normaliseren van header
+colnames(main_df) <- c("Gene", "GeneName", "Cancer", "pot_prog_favor", "unprog_favor", "pot_prog_unfavor", "unprog_unfavor", "valid_favorable", "valid_unfavor")
+colnames(main_df)
 ```
 
+```{r}
+head(main_df[, c("GeneName", "Cancer", "unprog_favor")], 3)
+```
+In de selectie van 3 regels is te zien dat een colom zoals "unprog_favor" wat in dit geval voor een niet prognostische voorspelling staat een waarde bevat. Deze waarde is de Log-rank P waarde voor Kaplan-Meier analyse van de correlatie tussen mRNA expressieniveau en de overlevingskans van de patient, binnen een patientcohorten met 21 verschillende kankertypen en gevalideerde cohorts voor 10 van de kankers.
+
+```{r}
+pander(summary(main_df))
+```
+De dataset bevat op eerste gezicht veel NAs, dit is te verklaren doordat elk kankertype op elk gen herhaald word en altijd maar 1 Log-P-Waarde wordt opgeslagen per rij.
+
+```{r}
+table(main_df$Cancer)
+length(unique(main_df$GeneName))
+```
+In de tabel kunnen we zien dat er 21 unieke kankers in de dataset zitten (31 inclusief validated), en ~20000 unieke genen.
+
+```{r}
+waarden <- main_df[, c(4,5,6,7,8,9)] # alleen de waarden
+waarden_long <- pivot_longer(
+  waarden,
+  cols = everything(),
+  names_to = "category",
+  values_to = "value"
+)
+
+ggplot(waarden_long, aes(x = category, y = value, colour = category)) +
+  scale_y_log10(labels = scales::label_scientific()) +
+  geom_boxplot() +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))+
+  labs(x = "Categorie", y = "P-Waarde (Log10)")
+```
+In bovenstaand figuur is te zien dat de niet prognotische waarden geen statistisch significante associatie hebben met overlevingskans van de patient. Daarnaast is te zien dat prognotische en gevalideerde associaties relatief zeldzaam zijn. Bij dit figuur is het belangrijk om te onthouden dat de waarden in log schaal zijn geplot, wat het verschil minder visueel duidelijk maakt.
 
 
