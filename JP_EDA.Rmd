@@ -1,0 +1,23 @@
+---
+title: "Exploratory Data Analysis | Jesse"
+subtitle: "Data Dashboards"
+author: "Jesse Postma"
+date: '`r Sys.Date()`'
+output:
+  html_document:
+    self_contained: true
+    font: Segoe UI
+    fig_caption: true
+---
+
+## Human Protein Atlas
+
+/```{r}
+controle_cptac <- read.table("data/cancer_cptac.tsv")
+afk_naam <- read.table("data/cancer_rna_tcga_cancers.tsv")
+
+main_df <- read.table("cancer_prognostic_data.tsv")
+```
+
+
+
