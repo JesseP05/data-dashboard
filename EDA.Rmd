@@ -9,7 +9,7 @@ output:
     font: Segoe UI
     fig_caption: true
 ---
-```{r, echo=FALSE}
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
 library(ggplot2)
 library(tidyr)
 library(pander)
@@ -20,11 +20,13 @@ library(pander)
 Uit de Human Protein Atlas zijn 3 bestanden gedownload. Het meest waardevolle bestand bevat onder andere prognose waarden voor de "gunstigheid" van het type kanker. Daarnaast zijn bestanden voor het omzetten van afkortingen naar kankernaam en een controle bestand voor het (optioneel) controleren van de consistentie m.b.v. eiwitabundantie waarden.
 
 ```{r}
-controle_cptac <- read.table("data/cancer_cptac.tsv", sep="\t", header = 1)
-afk_naam <- read.table("data/cancer_rna_tcga_cancers.tsv", sep="\t", header = 1)
 
-main_df <- read.table("data/cancer_prognostic_data.tsv", sep="\t", header = 1)
+#"/students/2026-2027/Thema06/humane_kanker"
 
+#main_df <- read.table("/students/2026-2027/Thema06/humane_kanker/data/cancer_prognostic_data.tsv", sep="\t", header = 1)
+main_df <- read.csv("~/Desktop/prog.tsv", header = 1)
+```
+```{r}
 #normaliseren van header
 colnames(main_df) <- c("Gene", "GeneName", "Cancer", "pot_prog_favor", "unprog_favor", "pot_prog_unfavor", "unprog_unfavor", "valid_favorable", "valid_unfavor")
 colnames(main_df)
@@ -33,12 +35,12 @@ colnames(main_df)
 ```{r}
 head(main_df[, c("GeneName", "Cancer", "unprog_favor")], 3)
 ```
-In de selectie van 3 regels is te zien dat een colom zoals "unprog_favor" wat in dit geval voor een niet prognostische voorspelling staat een waarde bevat. Deze waarde is de Log-rank P waarde voor Kaplan-Meier analyse van de correlatie tussen mRNA expressieniveau en de overlevingskans van de patient, binnen een patientcohorten met 21 verschillende kankertypen en gevalideerde cohorts voor 10 van de kankers.
+In de selectie van 3 regels is te zien dat een kolom zoals "unprog_favor" wat in dit geval voor een niet prognostische voorspelling staat een waarde bevat. Deze waarde is de Log-rank P waarde voor Kaplan-Meier analyse van de correlatie tussen mRNA expressieniveau en de overlevingskans van de patient, binnen een patientcohorten met 21 verschillende kankertypen en gevalideerde cohorts voor 10 van de kankers.
 
 ```{r}
 pander(summary(main_df))
 ```
-De dataset bevat op eerste gezicht veel NAs, dit is te verklaren doordat elk kankertype op elk gen herhaald word en altijd maar 1 Log-P-Waarde wordt opgeslagen per rij.
+De dataset bevat op eerste gezicht veel NAs, dit is te verklaren doordat elk kankertype op elk gen herhaald wordt en altijd maar 1 Log-P-Waarde wordt opgeslagen per rij.
 
 ```{r}
 table(main_df$Cancer)
@@ -46,7 +48,7 @@ length(unique(main_df$GeneName))
 ```
 In de tabel kunnen we zien dat er 21 unieke kankers in de dataset zitten (31 inclusief validated), en ~20000 unieke genen.
 
-```{r}
+```{r, warning=FALSE}
 waarden <- main_df[, c(4,5,6,7,8,9)] # alleen de waarden
 waarden_long <- pivot_longer(
   waarden,
@@ -62,9 +64,42 @@ ggplot(waarden_long, aes(x = category, y = value, colour = category)) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))+
   labs(x = "Categorie", y = "P-Waarde (Log10)")
 ```
-In bovenstaand figuur is te zien dat de niet prognotische waarden geen statistisch significante associatie hebben met overlevingskans van de patient. Daarnaast is te zien dat prognotische en gevalideerde associaties relatief zeldzaam zijn. Bij dit figuur is het belangrijk om te onthouden dat de waarden in log schaal zijn geplot, wat het verschil minder visueel duidelijk maakt.
+$\\$
+In bovenstaand figuur is te zien dat de niet prognostische waarden geen statistisch significante associatie hebben met overlevingskans van de patient. Daarnaast is te zien dat prognostische en gevalideerde associaties relatief zeldzaam zijn. Bij dit figuur is het belangrijk om te onthouden dat de waarden in log schaal zijn geplot, wat het verschil minder visueel duidelijk maakt.
 
 
 ## CPTAC
 
-Voor CPTAC analyse die gekoppeld wordt aan de overlevingskans is een dataset gedownload welke data uit de CPTAC poral bevat; gefilterd op of deze studies meer dan 5 cases hadden. De data is daarna nog voorgefilterd om alleen de volgende primaire kankers te bevatten: *Acute Myeloid Leukemia, Breast Invasive Carcinoma, Clear Cell Renal Cell Carcinoma, Head and Neck Squamous Cell Carcinoma, Lung Adenocarcinoma, Lung Squamous Cell Carcinoma, Pancreatic Ductal Adenocarcinoma, Uterine Corpus Endometrial Carcinoma*. Zijn samples die niet geassocieerd zijn met een primaire ziekte achterwege gelaten, net zoals nondescriptive classificaties zoals: "Not Clear Cell Renal Cell Carcinoma". Uit deze selectie hadden alleen *Clear Cell Renal Cell Carcinoma, Head and Neck Squamous Cell Carcinoma, Lung Adenocarcinoma, Lung Squamous Cell Carcinoma, Pancreatic Ductal Adenocarcinoma, Uterine Corpus Endometrial Carcinoma* RNASeq en DNA methylatie data.
+Voor CPTAC analyse die gekoppeld wordt aan de overlevingskans is een dataset gedownload welke data uit de CPTAC portal bevat; gefilterd op of deze studies meer dan 5 cases hadden. De data is daarna nog voorgefilterd om alleen de volgende primaire kankers te bevatten: *Acute Myeloid Leukemia, Breast Invasive Carcinoma, Clear Cell Renal Cell Carcinoma, Head and Neck Squamous Cell Carcinoma, Lung Adenocarcinoma, Lung Squamous Cell Carcinoma, Pancreatic Ductal Adenocarcinoma, Uterine Corpus Endometrial Carcinoma*. Samples die niet geassocieerd zijn met een primaire ziekte zijn achterwege gelaten, net zoals nondescriptive classificaties zoals: "Not Clear Cell Renal Cell Carcinoma". Uit deze selectie hadden alleen *Clear Cell Renal Cell Carcinoma, Head and Neck Squamous Cell Carcinoma, Lung Adenocarcinoma, Lung Squamous Cell Carcinoma, Pancreatic Ductal Adenocarcinoma, Uterine Corpus Endometrial Carcinoma* RNASeq en DNA methylatie data.
+
+Wij focussen ons vooral eerst op de data die zich bevindt in `/PanCan`, hierin zitten 4 unieke kankers: "HeadandNeckSquamousCellCarcinoma", "LungAdenocarcinoma", "LungSquamousCellCarcinoma", "PancreaticDuctalAdenocarcinoma".
+
+
+```{r}
+pc <- read.csv("/students/2026-2027/Thema06/humane_kanker/output_data/PanCan/PanCan_samples_RNA.csv", sep=",", header = 1)
+
+#headers <- colnames(pc)
+#write(headers, "~/Desktop/headers.txt")
+head(colnames(pc))
+```
+Hoewel het bestand `PanCan_samples_RNA.csv` overlevingsgegevens op patientniveau bevat, legt het geen verband tussen patienten en specifieke genen. We zullen het bestand `PanCan_RNA.csv` (de RNA-expressiematrix) gebruiken om deze kloof te overbruggen: we koppelen elke patiënt aan zijn of haar genexpressieniveaus, zodat we specifieke genen rechtstreeks aan de overlevingsresultaten binnen CPTAC kunnen koppelen.
+
+Eigenlijk is de HPA dataset (`cancer_prognostic_data.tsv`) dan niet nodig, aangezien we de overlevingskansen zelf uit de CPTAC-data kunnen berekenen. We kunnen HPA wel als vergelijking en als voorselectie gebruiken: hiermee kunnen we controleren of onze eigen resultaten overeenkomen met bekende prognostische genen, zonder direct op tienduizenden genen tegelijk te hoeven testen.
+
+```{r}
+ggplot(pc, aes(x = reorder(Disease, Disease, function(x) length(x)), fill = Vital.Status)) +
+  geom_bar() +
+  coord_flip() +
+  labs(
+    title = "Aantal samples per kankertype en overlevingsstatus",
+    x = "Kankertype",
+    y = "Aantal patienten",
+    fill = "Vital Status"
+  ) +
+  theme_minimal()
+```
+
+
+```{r, eval=FALSE, echo=FALSE}
+write.csv(main_df, "~/Desktop/prog.tsv", row.names = FALSE)
+```
