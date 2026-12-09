@@ -11,6 +11,7 @@ Kun jij die data directories toegankelijk maken voor mij, kan er nu niet bij.
 ```{r}
 raw_reads <- read.csv("~/Desktop/PanCan_RNA.csv", header = TRUE)
 samples_pc <- read.csv("~/Desktop/PanCan_samples_RNA.csv", header = TRUE)
+cptac <- read.table("~/Desktop/cancer_prognostic_data.tsv", , sep = "\t", header = TRUE)
 ```
 
 ormaliseerde read counts voor kaplan meier curves.
@@ -29,7 +30,7 @@ log2_cpm <- cpm(dge, log = TRUE, prior.count = 1)
 piv_l2c <- t(log2_cpm)
 
 # saveRDS(normalized_df, "~/Desktop/pc_norm_reads.Rds")
-saveRDS(gene_map, "~/Desktop/gene_lookup.Rds")
+saveRDS(gene_map, "~/Desktop/gene_lookup.rds")
 saveRDS(piv_l2c, "~/Desktop/normalized_mat.rds")
 ```
 
