@@ -1,0 +1,51 @@
+---
+title: "Kanker Cleanup"
+output: html_document
+---
+
+samples_RNA.csv
+_RNA.csv
+
+
+Kun jij die data directories toegankelijk maken voor mij, kan er nu niet bij.
+```{r}
+raw_reads <- read.csv("~/Desktop/PanCan_RNA.csv", header = TRUE)
+samples_pc <- read.csv("~/Desktop/PanCan_samples_RNA.csv", header = TRUE)
+```
+
+ormaliseerde read counts voor kaplan meier curves.
+```{r}
+library(edgeR)
+library(dplyr)
+
+gene_map <- raw_reads[, c("gene_id", "gene_name")]
+counts <- as.matrix(dplyr::select(raw_reads, -gene_id, -gene_name))
+rownames(counts) <- raw_reads$gene_id
+
+dge <- DGEList(counts = counts)
+dge <- calcNormFactors(dge, method = "TMM")
+log2_cpm <- cpm(dge, log = TRUE, prior.count = 1)
+
+piv_l2c <- t(log2_cpm)
+
+# saveRDS(normalized_df, "~/Desktop/pc_norm_reads.Rds")
+saveRDS(gene_map, "~/Desktop/gene_lookup.Rds")
+saveRDS(piv_l2c, "~/Desktop/normalized_mat.rds")
+```
+
+```{r}
+genes_a1 <- length(unique(colnames(piv_l2c)))
+genes_b <- length(unique(cptac$Gene))
+
+cat("Num genes: ", genes_a1)
+
+colnames(piv_l2c) <- sub("\\..*", "", colnames(piv_l2c))
+
+piv_l2c <- piv_l2c[, colnames(piv_l2c) %in% cptac$Gene, drop = FALSE]
+
+genes_a2 <- length(unique(colnames(piv_l2c)))
+genes_b <- length(unique(cptac$Gene))
+
+cat("\nNum genes after: ", genes_a2)
+saveRDS(piv_l2c, "~/Desktop/normalized_mat.rds")
+```
