@@ -1,7 +1,7 @@
 ---
-title: "Exploratory Data Analysis | Jesse"
+title: "Exploratory Data Analysis | Groep 1"
 subtitle: "Data Dashboards"
-author: "Jesse Postma"
+author: "JP & JP"
 date: '`r Sys.Date()`'
 output:
   html_document:
