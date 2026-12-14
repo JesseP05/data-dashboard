@@ -8,5 +8,13 @@ samples_RNA.csv
 filtered_DE_RNA.csv
 
 ```{r}
+file <- read.csv("//students/2026-2027/Thema06/humane_kanker/output_data/PanCan/PanCan_samples_RNA.csv")
+
+table(file$Disease.Type)
+library(dplyr)
+long <- file |> filter(grepl("Lung", Disease.Type, ignore.case = TRUE))
 
 ```
+
+
+
